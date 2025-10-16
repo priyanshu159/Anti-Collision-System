@@ -1,0 +1,224 @@
+#define IN1 12
+#define IN2 2
+#define IN3 13
+#define IN4 4
+#define TRIG_PIN 15
+#define ECHO_PIN 14
+#define IR_LEFT 0
+#define IR_RIGHT 16
+
+void setup(){
+  pinMode(IN1, OUTPUT);
+  pinMode(IN2, OUTPUT);
+  pinMode(IN3, OUTPUT);
+  pinMode(IN4, OUTPUT);
+  pinMode(TRIG_PIN, OUTPUT);
+  pinMode(ECHO_PIN, INPUT);
+  pinMode(IR_LEFT, INPUT);
+  pinMode(IR_RIGHT, INPUT);
+
+  digitalWrite(IN1, LOW);
+  digitalWrite(IN2, LOW);
+  digitalWrite(IN3, LOW);
+  digitalWrite(IN4, LOW);
+}
+
+long getDistance(){
+  digitalWrite(TRIG_PIN, LOW);
+  delay(2);
+
+  digitalWrite(TRIG_PIN, HIGH);
+  delay(10);
+  digitalWrite(TRIG_PIN, LOW);
+
+  long duration = pulseIn(ECHO_PIN, HIGH);
+
+  long distance = (duration*0.0343)/2;
+
+  return distance;
+}
+
+bool isLeftClear(){
+  return digitalRead(IR_LEFT) == HIGH;
+}
+
+bool isRightClear(){
+  return digitalRead(IR_RIGHT) == HIGH;
+}
+
+void moveForward(){
+  digitalWrite(IN1, HIGH);
+  digitalWrite(IN2, LOW);
+  digitalWrite(IN3, HIGH);
+  digitalWrite(IN4, LOW);
+}
+
+void moveRight(){
+  digitalWrite(IN1, HIGH);
+  digitalWrite(IN2, LOW);
+  digitalWrite(IN3, LOW);
+  digitalWrite(IN4, HIGH);
+  delay(450);
+
+  stop();
+}
+
+void moveLeft(){
+  digitalWrite(IN1, LOW);
+  digitalWrite(IN2, HIGH);
+  digitalWrite(IN3, HIGH);
+  digitalWrite(IN4, LOW);
+  delay(450);
+
+  stop();
+}
+
+void stop(){
+  digitalWrite(IN1, LOW);
+  digitalWrite(IN2, LOW);
+  digitalWrite(IN3, LOW);
+  digitalWrite(IN4, LOW);
+}
+
+long lookRight(){
+  digitalWrite(IN1, HIGH);
+  digitalWrite(IN2, LOW);
+  digitalWrite(IN3, LOW);
+  digitalWrite(IN4, HIGH);
+  delay(300);
+
+  stop();
+  delay(100);
+  long distance=getDistance();
+
+  digitalWrite(IN1, LOW);
+  digitalWrite(IN2, HIGH);
+  digitalWrite(IN3, HIGH);
+  digitalWrite(IN4, LOW);
+  delay(300);
+  stop();
+  return distance;
+}
+
+long lookLeft(){
+  digitalWrite(IN1, LOW);
+  digitalWrite(IN2, HIGH);
+  digitalWrite(IN3, HIGH);
+  digitalWrite(IN4, LOW);
+  delay(300);
+
+  stop();
+  delay(100);
+  long distance=getDistance();
+
+  digitalWrite(IN1, HIGH);
+  digitalWrite(IN2, LOW);
+  digitalWrite(IN3, LOW);
+  digitalWrite(IN4, HIGH);
+  delay(300);
+  stop();
+  return distance;
+}
+
+void slightRight(){
+  digitalWrite(IN1, HIGH);
+  digitalWrite(IN2, LOW);
+  digitalWrite(IN3, LOW);
+  digitalWrite(IN4, HIGH);
+  delay(300);
+
+  stop();
+  delay(200);
+
+  moveForward();
+  delay(300);
+
+  stop();
+  delay(200);
+
+  digitalWrite(IN1, LOW);
+  digitalWrite(IN2, HIGH);
+  digitalWrite(IN3, HIGH);
+  digitalWrite(IN4, LOW);
+  delay(300);
+
+  stop();
+
+  moveForward();
+
+}
+
+void slightLeft(){
+  digitalWrite(IN1, LOW);
+  digitalWrite(IN2, HIGH);
+  digitalWrite(IN3, HIGH);
+  digitalWrite(IN4, LOW);
+  delay(300);
+
+  stop();
+  delay(200);
+
+  moveForward();
+  delay(300);
+
+  stop();
+  delay(200);
+
+  digitalWrite(IN1, HIGH);
+  digitalWrite(IN2, LOW);
+  digitalWrite(IN3, LOW);
+  digitalWrite(IN4, HIGH);
+  delay(300);
+
+  stop();
+
+  moveForward();
+}
+
+void reverse(){
+  digitalWrite(IN1, LOW);
+  digitalWrite(IN2, HIGH);
+  digitalWrite(IN3, LOW);
+  digitalWrite(IN4, HIGH);
+  delay(300);
+}
+
+void loop() {
+
+  long distance = getDistance();
+
+  long distanceRight = 0;
+  long distanceLeft = 0;
+  
+  if(distance<=20){
+    stop();
+    delay(300);
+    reverse();
+    delay(200);
+    stop();
+    delay(300);
+    distanceRight=lookRight();
+    delay(300);
+    distanceLeft=lookLeft();
+    delay(300);
+
+    if(distance>=distanceLeft){
+      moveRight();
+      stop();
+    }
+    else{
+      moveLeft();
+      stop();
+    }
+  }
+  else{
+    
+    if(!isLeftClear()){
+      slightRight();
+    } else if(!isRightClear()){
+      slightLeft();
+    } else{
+    moveForward();
+    }
+  }
+}
